@@ -10,6 +10,9 @@ Each version's date is the date of its last commit.
 - `CHANGELOG.md`.
 - `{}` to `$` variables in `scripts/Make-MCPACK.sh`, `scripts/Sync-Fork.sh`, and `scripts/UUIDs-Generator.sh` to prevent possible bugs.
 
+### Fixed
+- JSON syntax in `README.md`.
+
 ## [3.0.0] - 2026-12-07
 
 ### Added
