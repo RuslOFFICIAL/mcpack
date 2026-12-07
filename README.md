@@ -19,7 +19,7 @@ For own ".mcpack" Skin Pack file, there have to be in:
 	"modules": [{
 		"type": "skin_pack",
 		"uuid": "LongUUIDForModules-TryToGetIt",
-		"version: [1, 0, 0]
+		"version": [1, 0, 0]
 	}]
 }
 ```
@@ -28,9 +28,9 @@ For own ".mcpack" Skin Pack file, there have to be in:
 ```json
 {
 	"skins": [{
-		"localization_name": "%SkinName%",
+		"localization_name": "%Skin1Name%",
 		"geometry": "geometry.humanoid.%Variation%",
-		"texture": "%SkinFileName%.png",
+		"texture": "%Skin1FileName%.png",
 		"type": "free"
 	},{
 		"localization_name": "%Skin2Name%",
