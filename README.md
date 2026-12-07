@@ -12,7 +12,7 @@ For own ".mcpack" Skin Pack file, there have to be in:
 {
 	"format_version": 2,
 	"header": {
-		"name": "%SkinPackName%,
+		"name": "%SkinPackName%",
 		"uuid": "LongUUIDForHeader-TryToGetIt",
 		"version": [1, 0, 0]
 	},
