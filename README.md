@@ -4,10 +4,11 @@ Please read "README.md" as a file, not preview, for better experience.
 In files remove >'< so it may work.
 
 Take for an example the "example" folder.
-For own .mcpack Skin Pack file, there have to be in the Skin Pack folder:
+For own ".mcpack" Skin Pack file, there have to be in:
 
-1. "manifest.json" with
-'
+1. Root Directory:
+- "manifest.json":
+```json
 {
 	"format_version": 2,
 	"header": {
@@ -16,35 +17,47 @@ For own .mcpack Skin Pack file, there have to be in the Skin Pack folder:
 		"version": [1, 0, 0]
 	},
 	"modules": [{
-	"type": "skin_pack",
-	"uuid": "LongUUIDForModules-TryToGetIt",
-	"version: [1, 0, 0]
+		"type": "skin_pack",
+		"uuid": "LongUUIDForModules-TryToGetIt",
+		"version: [1, 0, 0]
 	}]
 }
-'
+```
 
-2. "skins.json" with:
-'
+- "skins.json":
+```json
 {
 	"skins": [{
-	
-	"localization_name": "%SkinName%",
-	"geometry": "geometry.humanoid.%Variation%",
-	"texture": "%SkinFileName%.png",
-	"type": "free"}],
+		"localization_name": "%SkinName%",
+		"geometry": "geometry.humanoid.%Variation%",
+		"texture": "%SkinFileName%.png",
+		"type": "free"
+	},{
+		"localization_name": "%Skin2Name%",
+		"geometry": "geometry.humanoid.%Variation%",
+		"texture": "%Skin2FileName%.png",
+		"type": "free"
+	}],
 	
 	"serialize_name": "%SkinPackName%",
 	"localization_name": "%SkinPackName%"
 }
-'
+```
+
 %Varation% can be either: "custom", "customSlim"
 	
-3. "en_US.lang" in "texts" folder with:
-'
+2. "texts/":
+- "en_US.lang":
+```json
 skinpack.%SkinPackName%=%SkinPackName%
-	
-	skin.%SkinPackName%.%SkinLocalizationName%=%SkinName%
-'
 
-To generate UUIDs, use "UUIDs-Generator.bat".
-Better change UUIDs with every update.
+skin.%SkinPackName%.%SkinLocalizationName%=%SkinName%
+```
+
+- "languages.json":
+```json
+["en_US", "es_ES"]
+```
+
+To generate UUIDs, use "UUIDs-Generator.sh".
+To update ".mcpack", change 'version' and 'uuid' in 'header'. Not change anything in 'modules' unless necessary.
