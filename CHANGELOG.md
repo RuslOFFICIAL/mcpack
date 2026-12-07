@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to mcpack are listed here, newest first.
+
+Each version's date is the date of its last commit.
+
+## [Unreleased]
+
+### Added
+- `CHANGELOG.md`.
+- `{}` to `$` variables in `scripts/Make-MCPACK.sh`, `scripts/Sync-Fork.sh`, and `scripts/UUIDs-Generator.sh` to prevent possible bugs.
+
+## [3.0.0] - 2026-12-07
+
+### Added
+- `SECURITY.md` and `.gitattributes`.
+- Bash scripts (`Make-MCPACK.sh`, `UUIDs-Generator.sh`, `Sync-Fork.sh`) replacing legacy Windows Batch scripts.
+- `example/texts/languages.json`.
+
+### Changed
+- Updated `configs/Variables.conf`, `README.md`, `.gitignore`, and `example/`.
+
+### Fixed
+- Bugs across packaging and UUID generation scripts.
+
+## [2.0.0] - 2026-11-14
+
+### Added
+- `Sync-Fork` script to synchronize fork branches with upstream `main`.
+- `configs/Variables.conf` and reorganized scripts into `scripts/`.
+
+### Changed
+- Updated `LICENSE.md` from MIT to GPL and updated `CONTRIBUTING.md`.
+- Removed `you` phrasing in `Make-MCPACK.bat` and `README.md`.
+
+### Fixed
+- Encoding bug with `UUIDs-Generated.md` (switched from UTF-8 BOM to UTF-8).
+
+## [1.0.2] - 2026-10-23
+
+### Changed
+- Converted line endings from CRLF to LF and updated `example/` skinpack files and `CONTRIBUTING.md`.
+
+## [1.0.1] - 2026-10-20
+
+### Added
+- `LICENSE.md` (MIT), `CONTRIBUTING.md`, and `CODE_OF_CONDUCT.md`.
+
+## [1.0.0] - 2026-10-17
+
+### Added
+- Initial release of the Bedrock skinpack creation toolkit (`Make-MCPACK.bat`, `UUIDs-Generator.bat`, `example/` skinpack template, `README.md`, and `.gitignore`).
