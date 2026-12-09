@@ -48,7 +48,7 @@ For own ".mcpack" Skin Pack file, there have to be in:
 	
 2. "texts/":
 - "en_US.lang":
-```json
+```properties
 skinpack.%SkinPackName%=%SkinPackName%
 
 skin.%SkinPackName%.%SkinLocalizationName%=%SkinName%
