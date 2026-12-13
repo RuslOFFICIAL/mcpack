@@ -1,5 +1,5 @@
 #!/bin/bash
-[ -n "${BASH_VERSION}" ] && set +H && set -e
+[ -n "${BASH_VERSION}" ] && set +H
 cd "$(dirname "$0")" || exit
 
 # Variables.
