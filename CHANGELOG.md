@@ -7,7 +7,7 @@ Each version's date is the date of its last commit.
 ## [Unreleased]
 
 ### Added
-- `CHANGELOG.md`.
+- `CHANGELOG.md`, `CONTRIBUTORS.md`.
 - `{}` to `$` variables in `scripts/Make-MCPACK.sh`, `scripts/Sync-Fork.sh`, and `scripts/UUIDs-Generator.sh` to prevent possible bugs.
 
 ### Removed
