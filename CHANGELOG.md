@@ -4,6 +4,8 @@ All notable changes to **mcpack** are listed here, newest first.
 
 Each version's date is the date of its last commit.
 
+## [Unreleased]
+
 ## [3.1.0] - 2026-12-21
 
 ### Added
