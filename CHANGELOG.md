@@ -10,6 +10,9 @@ Each version's date is the date of its last commit.
 - `CHANGELOG.md`, `CONTRIBUTORS.md`.
 - `{}` to `$` variables in `scripts/Make-MCPACK.sh`, `scripts/Sync-Fork.sh`, and `scripts/UUIDs-Generator.sh` to prevent possible bugs.
 
+### Changed
+- `#!/bin/bash` to `#!/usr/bin/env bash` in `.sh` scripts.
+
 ### Removed
 - `set -e` in Bash scripts.
 
