@@ -5,63 +5,66 @@ cd "$(dirname "${0}")" || exit
 # Variables.
 VARIABLES_FILE_NAME="Variables.conf"
 VARIABLES_FILE="../configs/${VARIABLES_FILE_NAME}"
+TARGET_FILE_NAME="UUIDs-Generated.md"
+TARGET_FILE="../configs/${TARGET_FILE_NAME}"
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
 	done < "${VARIABLES_FILE}"
 else
-	echo "Warning: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
+	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Sync-Fork ${Sync_Fork_Version}\n"
+echo -e "UUIDs-Generator ${UUIDs_Generator_Version}\n"
 
 # Confirmation.
-while true; do
-	read -r -e -p "Run this script? (Y/N) " confirmation
-	case "${confirmation}" in
-		[Yy]* ) echo; break ;;
-		[Nn]* ) echo -e "\nOperation cancelled by user.\n"; read -r -s -p "Press [Enter] to continue..."; exit 0 ;;
-		* ) echo -e "Please answer Y or n.\n" ;;
-	esac
-done
+read -r -p "Run this script? (y/N) " Confirmation
+case "${Confirmation}" in
+	[Yy]) ;;
+	*)
+		echo -e "\nOperation cancelled by user.\n"
+		exit 0
+		;;
+esac
+echo
 
-# Save the name of the currently active branch.
-CURRENT_BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD)
-echo "Current branch detected: ${CURRENT_BRANCH}"
+mkdir -p "../configs"
 
-echo -e "\nFetching latest updates from all remotes..."
-git fetch --all
-
-echo -e "\nEnsuring local 'main' tracks origin/main..."
-git checkout -B main origin/main
-
-echo -e "\nMerging upstream changes (allowing unrelated histories)..."
-if ! git merge upstream/main --allow-unrelated-histories --no-edit; then
-	echo "[INFO] Conflicts detected! Automatically resolving in favor of upstream (--theirs)..."
-	git checkout --theirs .
-	git add .
-	
-	commit_message="Merge 'upstream/main' and resolve conflicts automatically"
-	commit_flags=()
-	if [ -n "$(git config --get user.signingkey)" ]; then
-		commit_flags+=("-s" "-S")
-		echo "[INFO] It may ask now for the keyphrase of a GPG key if there is one."
-		echo "[INFO] GPG key detected. Adding signed commit ('-s -S')..."
+# Generate a lowercase UUID.
+new_uuid() {
+	if command -v uuidgen >/dev/null 2>&1; then
+		uuidgen | tr '[:upper:]' '[:lower:]'
+	elif [ -r /proc/sys/kernel/random/uuid ]; then
+		cat /proc/sys/kernel/random/uuid
+	elif command -v python3 >/dev/null 2>&1; then
+		python3 -c 'import uuid; print(uuid.uuid4())'
 	else
-		echo "[INFO] No GPG key detected. Making standard commit..."
+		echo "Error: no UUID generator found ('uuidgen', '/proc', or 'python3')." >&2
+		return 1
 	fi
-	git commit "${commit_flags[@]}" -m "${commit_message}"
-fi
+}
 
-echo -e "\nPushing updated main branch to the fork (origin)..."
-git push origin main
+# Generate UUIDs and save in file (LF line endings, no BOM).
+echo "Generating UUIDs. Please wait..."
+HeaderUUID="$(new_uuid)" || exit 1
+ModulesUUID="$(new_uuid)" || exit 1
 
-echo -e "\nReturning back to the original branch: ${CURRENT_BRANCH}..."
-git checkout "${CURRENT_BRANCH}"
+{
+	echo "## $(date '+%Y-%m-%d %H:%M:%S')"
+	echo
+	echo "Header UUID:"
+	echo "${HeaderUUID}"
+	echo
+	echo "Modules UUID:"
+	echo "${ModulesUUID}"
+	echo
+} >> "${TARGET_FILE}" || { echo "Error: could not write '${TARGET_FILE}'." >&2; exit 1; }
 
-echo -e "\nSuccess! Fork synced!\n"
+# End.
+echo -e "\nUUIDs saved in the parent directory in '${TARGET_FILE}"
+echo -e "\nDone!"
 read -r -s -p "Press [Enter] to continue..." && exit 0

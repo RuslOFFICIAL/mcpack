@@ -8,7 +8,7 @@ VARIABLES_FILE="../configs/${VARIABLES_FILE_NAME}"
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -29,39 +29,59 @@ while true; do
 	esac
 done
 
-# Save the name of the currently active branch.
-CURRENT_BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD)
-echo "Current branch detected: ${CURRENT_BRANCH}"
+sync_fork() {
+	local root
+	root=$(git rev-parse --show-toplevel) && cd "${root}" || return 1
 
-echo -e "\nFetching latest updates from all remotes..."
-git fetch --all
-
-echo -e "\nEnsuring local 'main' tracks origin/main..."
-git checkout -B main origin/main
-
-echo -e "\nMerging upstream changes (allowing unrelated histories)..."
-if ! git merge upstream/main --allow-unrelated-histories --no-edit; then
-	echo "[INFO] Conflicts detected! Automatically resolving in favor of upstream (--theirs)..."
-	git checkout --theirs .
-	git add .
-	
-	commit_message="Merge 'upstream/main' and resolve conflicts automatically"
-	commit_flags=()
-	if [ -n "$(git config --get user.signingkey)" ]; then
-		commit_flags+=("-s" "-S")
-		echo "[INFO] It may ask now for the keyphrase of a GPG key if there is one."
-		echo "[INFO] GPG key detected. Adding signed commit ('-s -S')..."
-	else
-		echo "[INFO] No GPG key detected. Making standard commit..."
+	if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+		echo "Error: uncommitted changes. Commit or stash them first."
+		return 1
 	fi
-	git commit "${commit_flags[@]}" -m "${commit_message}"
+
+	CURRENT_BRANCH=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD)
+	echo "Current branch detected: ${CURRENT_BRANCH}"
+
+	echo -e "\nFetching latest updates from all remotes..."
+	git fetch --all || return 1
+	git rev-parse -q --verify upstream/main >/dev/null || { echo "Error: 'upstream/main' not found."; return 1; }
+
+	echo -e "\nUpdating local 'main' from origin/main..."
+	if git show-ref -q --verify refs/heads/main; then
+		git checkout main || return 1
+	else
+		git checkout -b main --track origin/main || return 1
+	fi
+	git merge --ff-only origin/main || return 1
+
+	merge_flags=()
+	if [ -n "$(git config --get user.signingkey)" ]; then
+		merge_flags+=("--signoff" "-S")
+	fi
+
+	echo -e "\nMerging upstream changes (upstream wins conflicting lines)..."
+	if ! git merge upstream/main -X theirs --allow-unrelated-histories --no-edit "${merge_flags[@]}"; then
+		git merge --abort 2>/dev/null
+		echo "Error: merge failed. Run 'git merge upstream/main' and resolve it by hand."
+		return 1
+	fi
+
+	echo -e "\nPushing updated main branch to the fork (origin)..."
+	git push origin main
+}
+
+CURRENT_BRANCH=""
+sync_fork
+status=$?
+
+if [ -n "${CURRENT_BRANCH}" ]; then
+	echo -e "\nReturning back to the original branch: ${CURRENT_BRANCH}..."
+	git checkout "${CURRENT_BRANCH}" || status=1
 fi
 
-echo -e "\nPushing updated main branch to the fork (origin)..."
-git push origin main
-
-echo -e "\nReturning back to the original branch: ${CURRENT_BRANCH}..."
-git checkout "${CURRENT_BRANCH}"
-
-echo -e "\nSuccess! Fork synced!\n"
-read -r -s -p "Press [Enter] to continue..." && exit 0
+if [ "${status}" -eq 0 ]; then
+	echo -e "\nSuccess! Fork synced!\n"
+else
+	echo -e "\nSync failed. See the messages above.\n"
+fi
+read -r -s -p "Press [Enter] to continue..."
+exit "${status}"
