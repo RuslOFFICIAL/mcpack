@@ -8,7 +8,7 @@ VARIABLES_FILE="../configs/${VARIABLES_FILE_NAME}"
 
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
-	while IFS='=' read -r key value; do
+	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
 		clean_value="${value%$'\r'}"
 		export "${key}=${clean_value}"
@@ -29,12 +29,13 @@ for d in ../*/; do
 done
 
 if [ ${#folders[@]} -eq 0 ]; then
-	echo "No pack folders found to compress!"
-	exit 1
+	echo -e "No pack folders found to compress!\n"
+	read -r -s -p "Press [Enter] to continue..." && exit 1
 fi
 
 echo
 read -r -p "Enter the number of the folder to pack: " Choice
+[[ "${Choice}" =~ ^[0-9]+$ ]] && Choice=$((10#${Choice}))
 if ! [[ "${Choice}" =~ ^[0-9]+$ ]] || [ "${Choice}" -lt 1 ] || [ "${Choice}" -gt ${#folders[@]} ]; then
 	echo -e "\nInvalid selection! Please run the script again."
 	exit 1
@@ -71,22 +72,30 @@ echo -e "\nPacking \"${TargetName}\" into \"mcpack/${FinalName}\"..."
 rm -f "${OutputFile}"
 
 # Zip the folder.
-python3 - "${Target}" "${OutputFile}" <<'PY'
+if ! python3 - "${Target}" "${OutputFile}" <<'PY'
 import os, sys, zipfile
 src, out = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-    for root, _, files in os.walk(src):
-        for f in files:
-            p = os.path.join(root, f)
-            z.write(p, os.path.relpath(p, src).replace(os.sep, "/"))
+tmp = out + ".tmp"
+try:
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
+        for root, dirs, files in os.walk(src):
+            dirs[:] = [d for d in dirs if d not in (".git", "__MACOSX")]
+            for f in files:
+                if f in (".DS_Store", "Thumbs.db", "desktop.ini"):
+                    continue
+                p = os.path.join(root, f)
+                z.write(p, os.path.relpath(p, src).replace(os.sep, "/"))
+    os.replace(tmp, out)
+finally:
+    if os.path.exists(tmp):
+        os.remove(tmp)
 PY
-
-if [ -f "${OutputFile}" ]; then
-	echo -e "\nSuccess! Created: \"mcpack/${FinalName}\""
-else
+then
 	echo -e "\nError: Failed to create the package."
 	exit 1
 fi
+
+echo -e "\nSuccess! Created: \"mcpack/${FinalName}\""
 
 # End.
 echo -e "\nDone!"

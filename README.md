@@ -44,7 +44,7 @@ For own ".mcpack" Skin Pack file, there have to be in:
 }
 ```
 
-%Varation% can be either: "custom", "customSlim"
+%Variation% can be either: "custom", "customSlim"
 	
 2. "texts/":
 - "en_US.lang":
@@ -60,4 +60,4 @@ skin.%SkinPackName%.%SkinLocalizationName%=%SkinName%
 ```
 
 To generate UUIDs, use "UUIDs-Generator.sh".
-To update ".mcpack", change 'version' and 'uuid' in 'header'. Not change anything in 'modules' unless necessary.
+To update ".mcpack", keep both UUIDs and increase 'version' in 'header' and 'modules'.

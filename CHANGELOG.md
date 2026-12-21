@@ -4,7 +4,7 @@ All notable changes to **mcpack** are listed here, newest first.
 
 Each version's date is the date of its last commit.
 
-## [Unreleased]
+## [3.1.0] - 2026-12-21
 
 ### Added
 - `CHANGELOG.md`, `CONTRIBUTORS.md`.
@@ -18,6 +18,7 @@ Each version's date is the date of its last commit.
 
 ### Fixed
 - JSON syntax in `README.md`.
+- Bugs.
 
 ## [3.0.0] - 2026-12-07
 
