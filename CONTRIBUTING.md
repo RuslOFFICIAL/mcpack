@@ -33,6 +33,7 @@ Open an issue describing the problem you want to solve, your proposed solution, 
 ```bash
 	git clone https://github.com/RuslOFFICIAL/mcpack.git
 	cd mcpack
+	git remote add upstream https://github.com/RuslOFFICIAL/mcpack.git
 ```
 2. Create a branch:
 ```bash
