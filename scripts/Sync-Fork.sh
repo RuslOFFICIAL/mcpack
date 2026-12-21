@@ -21,7 +21,7 @@ echo -e "Sync-Fork ${Sync_Fork_Version}\n"
 
 # Confirmation.
 while true; do
-	read -r -e -p "Run this script? (Y/N) " confirmation
+	read -r -e -p "Run this script? (Y/N) " confirmation || { echo; exit 1; }
 	case "${confirmation}" in
 		[Yy]* ) echo; break ;;
 		[Nn]* ) echo -e "\nOperation cancelled by user.\n"; read -r -s -p "Press [Enter] to continue..."; exit 0 ;;
@@ -59,7 +59,7 @@ sync_fork() {
 	fi
 
 	echo -e "\nMerging upstream changes (upstream wins conflicting lines)..."
-	if ! git merge upstream/main -X theirs --allow-unrelated-histories --no-edit "${merge_flags[@]}"; then
+	if ! git -c merge.ours.driver=true merge upstream/main -X theirs --allow-unrelated-histories --no-edit "${merge_flags[@]}"; then
 		git merge --abort 2>/dev/null
 		echo "Error: merge failed. Run 'git merge upstream/main' and resolve it by hand."
 		return 1

@@ -30,7 +30,7 @@ done
 
 if [ ${#folders[@]} -eq 0 ]; then
 	echo -e "No pack folders found to compress!\n"
-	read -r -s -p "Press [Enter] to continue..." && exit 1
+	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
 echo
@@ -38,7 +38,7 @@ read -r -p "Enter the number of the folder to pack: " Choice
 [[ "${Choice}" =~ ^[0-9]+$ ]] && Choice=$((10#${Choice}))
 if ! [[ "${Choice}" =~ ^[0-9]+$ ]] || [ "${Choice}" -lt 1 ] || [ "${Choice}" -gt ${#folders[@]} ]; then
 	echo -e "\nInvalid selection! Please run the script again."
-	exit 1
+	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 TargetName="${folders[$((Choice-1))]}"
 Target="../${TargetName}"
@@ -92,11 +92,11 @@ finally:
 PY
 then
 	echo -e "\nError: Failed to create the package."
-	exit 1
+	read -r -s -p "Press [Enter] to continue..."; exit 1
 fi
 
 echo -e "\nSuccess! Created: \"mcpack/${FinalName}\""
 
 # End.
 echo -e "\nDone!"
-read -r -s -p "Press [Enter] to continue..." && exit 0
+read -r -s -p "Press [Enter] to continue..."; exit 0

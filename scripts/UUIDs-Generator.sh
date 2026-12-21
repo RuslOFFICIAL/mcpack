@@ -27,6 +27,7 @@ case "${Confirmation}" in
 	[Yy]) ;;
 	*)
 		echo -e "\nOperation cancelled by user.\n"
+		read -r -s -p "Press [Enter] to continue..."
 		exit 0
 		;;
 esac
@@ -65,6 +66,6 @@ ModulesUUID="$(new_uuid)" || exit 1
 } >> "${TARGET_FILE}" || { echo "Error: could not write '${TARGET_FILE}'." >&2; exit 1; }
 
 # End.
-echo -e "\nUUIDs saved in the parent directory in '${TARGET_FILE}"
+echo -e "\nUUIDs saved in the parent directory in '${TARGET_FILE}'"
 echo -e "\nDone!"
-read -r -s -p "Press [Enter] to continue..." && exit 0
+read -r -s -p "Press [Enter] to continue..."; exit 0
