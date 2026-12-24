@@ -17,7 +17,7 @@ else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Make-MCPACK ${Make_MCPACK_Version}\n"
+echo -e "Make-MCPACK v${Make_MCPACK_Version}\n"
 echo "Available folders:"
 
 folders=()

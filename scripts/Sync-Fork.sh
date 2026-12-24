@@ -17,7 +17,7 @@ else
 	echo "Warning: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "Sync-Fork ${Sync_Fork_Version}\n"
+echo -e "Sync-Fork v${Sync_Fork_Version}\n"
 
 # Confirmation.
 while true; do

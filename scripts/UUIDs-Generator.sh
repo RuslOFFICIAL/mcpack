@@ -19,7 +19,7 @@ else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
 fi
 
-echo -e "UUIDs-Generator ${UUIDs_Generator_Version}\n"
+echo -e "UUIDs-Generator v${UUIDs_Generator_Version}\n"
 
 # Confirmation.
 read -r -p "Run this script? (y/N) " Confirmation
