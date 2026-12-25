@@ -157,10 +157,12 @@ To commit a pack folder (for example `server-lore`), add it to `.gitignore` as a
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), the [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and the [CONTRIBUTORS.md](CONTRIBUTORS.md).
-Report security problems as described in [SECURITY.md](SECURITY.md).
-Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+See the [contributing guide](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and the [list of contributors](CONTRIBUTORS.md).
+
+Report security problems as described in the [security policy](SECURITY.md).
+
+Changes are listed in the [changelog](CHANGELOG.md).
 
 ## License
 
-See [LICENSE.md](LICENSE.md).
+See the [license](LICENSE.md). By contributing, you agree that your contributions will be licensed under the project's [license](LICENSE.md).
