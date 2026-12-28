@@ -8,6 +8,14 @@ Each version's date is the date of its last commit.
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-28
+
+### Changed
+- `Sync-Fork.sh` now updates `main` only by fast-forward, instead of merging `upstream/main`.
+
+### Fixed
+- `Sync-Fork.sh` no longer duplicates commits in forks after upstream history is rewritten. It stops with an error instead.
+
 ## [3.1.1] - 2026-12-26
 
 ### Added

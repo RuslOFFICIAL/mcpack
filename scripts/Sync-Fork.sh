@@ -53,15 +53,10 @@ sync_fork() {
 	fi
 	git merge --ff-only origin/main || return 1
 
-	merge_flags=()
-	if [ -n "$(git config --get user.signingkey)" ]; then
-		merge_flags+=("--signoff" "-S")
-	fi
-
-	echo -e "\nMerging upstream changes (upstream wins conflicting lines)..."
-	if ! git -c merge.ours.driver=true merge upstream/main -X theirs --allow-unrelated-histories --no-edit "${merge_flags[@]}"; then
-		git merge --abort 2>/dev/null
-		echo "Error: merge failed. Run 'git merge upstream/main' and resolve it by hand."
+	echo -e "\nFast-forwarding main to upstream/main..."
+	if ! git merge --ff-only upstream/main; then
+		echo "Error: main has diverged from upstream/main (was upstream history rewritten?)."
+		echo "Check with: git log --oneline upstream/main..main"
 		return 1
 	fi
 
