@@ -9,8 +9,13 @@ VARIABLES_FILE="../configs/${VARIABLES_FILE_NAME}"
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
-		[[ "${key}" =~ ^(mcpack|Make_MCPACK|UUIDs_Generator|Sync_Fork)_Version$ ]] || continue
-		printf -v "${key}" '%s' "${value%$'\r'}"
+		value="${value%$'\r'}"
+		case "${key}" in
+			mcpack_Version|Make_MCPACK_Version|UUIDs_Generator_Version|Sync_Fork_Version) ;;
+			*) continue ;;
+		esac
+		[[ "${value}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+		printf -v "${key}" '%s' "${value}"
 	done < "${VARIABLES_FILE}"
 else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
@@ -42,6 +47,10 @@ fi
 TargetName="${folders[$((Choice-1))]}"
 Target="../${TargetName}"
 
+if [ -L "${Target}" ]; then
+	echo "Error: pack folder is a symlink!"; exit 1
+fi
+
 if [ ! -f "${Target}/manifest.json" ]; then
 	echo -e "\nError: \"manifest.json\" not found inside \"${TargetName}\"!"
 	exit 1
@@ -52,9 +61,11 @@ echo -e "\nReading \"manifest.json...\""
 read -r PackName PackVersion < <(python3 - "${Target}/manifest.json" <<'PY'
 import json, re, sys
 h = json.load(open(sys.argv[1], encoding="utf-8-sig"))["header"]
-def clean(s):
-    return re.sub(r'[\x00-\x1f\x7f-\x9f\s\\/:*?"<>|]', "_", s).lstrip(".")
-print(clean(h["name"]), clean(".".join(map(str, h["version"]))))
+name = re.sub(r"[^\w.-]", "_", str(h["name"])).lstrip(".")
+v = h["version"]
+if not (isinstance(v, list) and len(v) == 3 and all(type(n) is int and n >= 0 for n in v)):
+    sys.exit("Error: 'version' must be 3 non-negative integers.")
+print(name, ".".join(map(str, v)))
 PY
 )
 
@@ -80,11 +91,12 @@ tmp = out + ".tmp"
 try:
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False) as z:
         for root, dirs, files in os.walk(src):
-            dirs[:] = [d for d in dirs if d not in (".git", "__MACOSX")]
+            dirs[:] = [d for d in dirs if d != "__MACOSX" and not d.startswith(".")]
             for f in files:
-                if f in (".DS_Store", "Thumbs.db", "desktop.ini"):
-                    continue
                 p = os.path.join(root, f)
+                if f.startswith(".") or f in ("Thumbs.db", "desktop.ini") or os.path.islink(p):
+                    continue
+                z.write(p, os.path.relpath(p, src).replace(os.sep, "/"))
                 if os.path.islink(p):
                     print("Skipping symlink:", repr(p), file=sys.stderr)
                     continue

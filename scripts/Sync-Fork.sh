@@ -9,8 +9,13 @@ VARIABLES_FILE="../configs/${VARIABLES_FILE_NAME}"
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
-		[[ "${key}" =~ ^(mcpack|Make_MCPACK|UUIDs_Generator|Sync_Fork)_Version$ ]] || continue
-		printf -v "${key}" '%s' "${value%$'\r'}"
+		value="${value%$'\r'}"
+		case "${key}" in
+			mcpack_Version|Make_MCPACK_Version|UUIDs_Generator_Version|Sync_Fork_Version) ;;
+			*) continue ;;
+		esac
+		[[ "${value}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
+		printf -v "${key}" '%s' "${value}"
 	done < "${VARIABLES_FILE}"
 else
 	echo "Warning: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"
