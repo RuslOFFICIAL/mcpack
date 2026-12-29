@@ -11,9 +11,8 @@ TARGET_FILE="../configs/${TARGET_FILE_NAME}"
 # Configs.
 if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
-		[[ "${key}" =~ ^#.* ]] || [[ -z "${key}" ]] && continue
-		clean_value="${value%$'\r'}"
-		export "${key}=${clean_value}"
+		[[ "${key}" =~ ^(mcpack|Make_MCPACK|UUIDs_Generator|Sync_Fork)_Version$ ]] || continue
+		printf -v "${key}" '%s' "${value%$'\r'}"
 	done < "${VARIABLES_FILE}"
 else
 	echo "[WARNING]: File not found at '${VARIABLES_FILE}'!" && echo -e "Check if there is that file or download it from the repository!\n"

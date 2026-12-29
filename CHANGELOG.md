@@ -8,6 +8,13 @@ Each version's date is the date of its last commit.
 
 ## [Unreleased]
 
+## [3.1.3] - 2026-12-29
+
+### Security
+- `Make-MCPACK.sh` sanitizes `name` and `version` from `manifest.json` to prevent path traversal.
+- `Make-MCPACK.sh` skips symlinked files so files outside the pack folder are not packed.
+- Scripts read only known version keys from `configs/Variables.conf`.
+
 ## [3.1.2] - 2026-12-28
 
 ### Changed
