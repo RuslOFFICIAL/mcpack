@@ -13,7 +13,7 @@ if [ -f "${VARIABLES_FILE}" ]; then
 	while IFS='=' read -r key value || [[ -n "${key}" ]]; do
 		value="${value%$'\r'}"
 		case "${key}" in
-			mcpack_Version|Make_MCPACK_Version|UUIDs_Generator_Version|Sync_Fork_Version) ;;
+			UUIDs_Generator_Version) ;;
 			*) continue ;;
 		esac
 		[[ "${value}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || continue
